@@ -47,7 +47,7 @@ tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .018); }
 .status-dot.recruitable { background: #13e8c0; box-shadow: 0 0 8px #13e8c0; }
 .status-dot.banned { background: #f3414e; box-shadow: 0 0 8px rgba(243, 65, 78, .6); }
 .operator-grid { display: grid; grid-template-columns: repeat(auto-fill, 58px); gap: 8px; min-height: 58px; }
-.operator-avatar { width: 58px; height: 58px; object-fit: cover; background: #151818; border: 1px solid #515858; }
+.operator-avatar { display: block; flex: none; background-color: #151818; background-image: url('./assets/images/generated/operator-atlas.webp'); background-repeat: no-repeat; background-origin: border-box; border: 1px solid #515858; }
 .disabled-operators .operator-avatar { filter: grayscale(.75); opacity: .72; border-color: #66373b; }
 @media (max-width: 760px) {
   .page-shell { width: min(100% - 24px, 1540px); padding-top: 20px; }

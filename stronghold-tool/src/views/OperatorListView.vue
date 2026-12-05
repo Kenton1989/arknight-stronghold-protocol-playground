@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { banableAdditionalPacts, corePacts, operators, type Operator } from '../data/catalog'
+import OperatorAvatar from '../components/OperatorAvatar.vue'
+import { banableAdditionalPacts, corePacts, operators } from '../data/catalog'
 import { groupByPact, groupByTier, isOperatorDisabled, type GroupMode } from '../domain/operatorAvailability'
 
-const operatorImageModules = import.meta.glob<string>('../assets/images/source/operators/*.png', { eager: true, import: 'default', query: '?url' })
 const pactImageModules = import.meta.glob<string>('../assets/images/source/pacts/*.png', { eager: true, import: 'default', query: '?url' })
 
 function indexImages(modules: Record<string, string>): Map<string, string> {
   return new Map(Object.entries(modules).map(([path, url]) => [path.split('/').at(-1)?.replace(/\.png$/, '') ?? path, url]))
 }
 
-const operatorImages = indexImages(operatorImageModules)
 const pactImages = indexImages(pactImageModules)
 const disabledPacts = ref(new Set<string>())
 const groupMode = ref<GroupMode>('tier')
@@ -30,9 +29,6 @@ function reset(): void {
   groupMode.value = 'tier'
 }
 
-function operatorImage(operator: Operator): string {
-  return operatorImages.get(operator.name) ?? ''
-}
 </script>
 
 <template>
@@ -79,8 +75,8 @@ function operatorImage(operator: Operator): string {
           <tbody>
             <tr v-for="group in groups" :key="group.key">
               <th scope="row"><img v-if="groupMode === 'pact' && pactImages.get(group.label)" :src="pactImages.get(group.label)" alt="" /><span>{{ group.label }}</span></th>
-              <td><div class="operator-grid"><img v-for="operator in group.recruitable" :key="operator.name" class="operator-avatar" :src="operatorImage(operator)" :alt="operator.name" /></div></td>
-              <td><div class="operator-grid disabled-operators"><img v-for="operator in group.disabled" :key="operator.name" class="operator-avatar" :src="operatorImage(operator)" :alt="operator.name" /></div></td>
+              <td><div class="operator-grid"><OperatorAvatar v-for="operator in group.recruitable" :key="operator.name" :name="operator.name" /></div></td>
+              <td><div class="operator-grid disabled-operators"><OperatorAvatar v-for="operator in group.disabled" :key="operator.name" :name="operator.name" /></div></td>
             </tr>
           </tbody>
         </table>
