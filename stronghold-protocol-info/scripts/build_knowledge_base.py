@@ -27,6 +27,52 @@ CORE_PACTS = {
 
 TIER_PRICE = {"Ⅰ": 2, "Ⅱ": 3, "Ⅲ": 3, "Ⅳ": 3, "Ⅴ": 4, "Ⅵ": 4}
 
+EQUIPMENT_TIER_SOFT_CAP = {"1": 4, "2": 6, "3": 7, "4": 8, "5": 7, "6": 3}
+
+EQUIPMENT_SOFT_CAP_OVERRIDES = {
+    "简易通讯机": 5,
+    "寻呼模块": 7,
+    "蜂鸣器": 6,
+    "动能单手弩": 6,
+    "汲取者之喙": 6,
+    "驱逐者警棍": 6,
+    "不退者卫护系统": 0,
+    "动能轰击弩": 0,
+    "汲取者之镰": 0,
+    "驱逐者防暴装备": 0,
+    "天马之耀": 0,
+    "终极维式重锤": 0,
+}
+
+EQUIPMENT_ALIASES = {
+    "简易通讯机": "电话",
+    "精打细算玩偶": "兔兔玩偶",
+    "见钱眼开玩偶": "奸商玩偶",
+    "盟约之币": "金币／一块钱",
+    "源石溶剂": "老鼠药",
+    "变形同构体": "魔丸／转职球",
+}
+
+TRANSFORM_ISOMORPH_PACTS = {
+    "炎国短刀": "炎",
+    "阿戈尔重刃": "阿戈尔",
+    "萨尔贡浓茶": "萨尔贡",
+    "伊比利亚骨刺刀": "伊比利亚",
+    "莱塔尼亚小鼓": "莱塔尼亚",
+    "谢拉格不融冰": "谢拉格",
+    "乌萨斯呼吸器": "乌萨斯",
+    "卡西米尔竞技旗": "卡西米尔",
+    "叙拉古正装": "叙拉古",
+    "精准狙击镜": "精准",
+    "突袭手雷": "突袭",
+    "坚守盾牌": "坚守",
+    "不屈弹射器": "不屈",
+    "迅捷作战粮": "迅捷",
+    "灵巧涡轮手套": "灵巧",
+    "奥术法阵": "奥术",
+    "聚合急救箱": "聚合",
+}
+
 
 def extract_templates(text: str, prefix: str) -> list[str]:
     """Return balanced MediaWiki template blocks beginning with prefix."""
@@ -179,7 +225,7 @@ def build_operators() -> int:
                 "核心盟约": "、".join(p for p in pacts if p in CORE_PACTS),
                 "附加盟约": "、".join(p for p in pacts if p not in CORE_PACTS),
                 "阶级": tier,
-                "基础售价": TIER_PRICE[tier],
+                "售价": TIER_PRICE[tier],
                 "特质类型": data.get("特质类型", ""),
                 "特质": trait,
                 "精锐特质": elite_trait,
@@ -256,17 +302,27 @@ def build_equipment() -> int:
     for block in extract_templates(text, "{{:卫戍协议/道具"):
         data = parse_params(block)
         basic, advanced = split_equipment_effect(data.get("效果", ""))
+        name = data.get("名称", "")
+        tier = data.get("等阶", "")
+        transform_pact = "维多利亚" if "维式重锤" in name else TRANSFORM_ISOMORPH_PACTS.get(name, "")
         rows.append(
             {
-                "装备名": data.get("名称", ""),
-                "阶级": data.get("等阶", ""),
+                "装备名": name,
+                "俗称": EQUIPMENT_ALIASES.get(name, ""),
+                "阶级": tier,
                 "售价": data.get("售价", ""),
+                "软上限": EQUIPMENT_SOFT_CAP_OVERRIDES.get(name, EQUIPMENT_TIER_SOFT_CAP[tier]),
+                "变形同构体额外盟约": transform_pact,
                 "基础效果": basic,
                 "进阶效果": advanced,
                 "说明": clean_wiki(data.get("备注", "")),
             }
         )
-    write_csv("equipment.csv", ["装备名", "阶级", "售价", "基础效果", "进阶效果", "说明"], rows)
+    write_csv(
+        "equipment.csv",
+        ["装备名", "俗称", "阶级", "售价", "软上限", "变形同构体额外盟约", "基础效果", "进阶效果", "说明"],
+        rows,
+    )
     return len(rows)
 
 

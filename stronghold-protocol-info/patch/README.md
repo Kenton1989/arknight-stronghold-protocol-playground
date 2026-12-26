@@ -11,3 +11,6 @@
 - [`operator-pact-ban-rules.md`](operator-pact-ban-rules.md)：核心盟约、附加盟约与干员禁用状态之间的判定规则。
 - [`contingency-stage.md`](contingency-stage.md)：机变阶段在固定回合出现的选项与持续规则。
 - [`hidden-core-unlock.md`](hidden-core-unlock.md)：个人模拟与联合模拟的隐秘核心解锁条件。
+- [`card-retrieval.md`](card-retrieval.md)：调度中心栏位、干员与装备的数量软上限及随机检索概率。
+- [`equipment-aliases.md`](equipment-aliases.md)：装备正式名称与玩家常用俗称的对照。
+- [`operator-capacity.md`](operator-capacity.md)：战场区、备战区的初始容量及满员禁购规则。

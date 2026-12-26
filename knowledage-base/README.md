@@ -18,12 +18,16 @@
 - [`game-terms.csv`](tables/game-terms.csv)
 - [`round-funds.csv`](tables/round-funds.csv)
 - [`dispatch-center-upgrades.csv`](tables/dispatch-center-upgrades.csv)
+- [`dispatch-center-slots.csv`](tables/dispatch-center-slots.csv)
+- [`operator-soft-caps.csv`](tables/operator-soft-caps.csv)
+- [`operator-capacity.csv`](tables/operator-capacity.csv)
+- [`ban-pool-expectations.csv`](tables/ban-pool-expectations.csv)
+- [`equipment-soft-caps.csv`](tables/equipment-soft-caps.csv)
 - [`operators.csv`](tables/operators.csv)
 - [`pacts.csv`](tables/pacts.csv)
 - [`strategies.csv`](tables/strategies.csv)
 - [`equipment.csv`](tables/equipment.csv)
 - [`contingency-stage-rounds.csv`](tables/contingency-stage-rounds.csv)
-- [`hidden-core.csv`](tables/hidden-core.csv)
 
 ## 来源与生成
 
@@ -36,3 +40,9 @@ python stronghold-protocol-info/scripts/build_knowledge_base.py
 ```
 
 重新生成后应核对记录数：干员144、盟约26、策略61、装备70。
+
+盟约随机禁用后的干员数与商店池大小期望由以下命令精确枚举生成：
+
+```powershell
+python stronghold-protocol-info/scripts/calculate_ban_pool_expectations.py
+```
