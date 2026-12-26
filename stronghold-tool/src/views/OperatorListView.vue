@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import OperatorAvatar from '../components/OperatorAvatar.vue'
 import { banableAdditionalPacts, corePacts, operators } from '../data/catalog'
 import { groupByPact, groupByTier, isOperatorDisabled, type GroupMode } from '../domain/operatorAvailability'
@@ -13,6 +13,8 @@ function indexImages(modules: Record<string, string>): Map<string, string> {
 const pactImages = indexImages(pactImageModules)
 const disabledPacts = ref(new Set<string>())
 const groupMode = ref<GroupMode>('tier')
+const defaultVisibleColumns = { recruitable: true, disabled: false }
+const visibleColumns = reactive({ ...defaultVisibleColumns })
 const disabledOperators = computed(() => operators.filter((operator) => isOperatorDisabled(operator, disabledPacts.value)))
 const recruitableCount = computed(() => operators.length - disabledOperators.value.length)
 const groups = computed(() => groupMode.value === 'tier' ? groupByTier(operators, disabledPacts.value) : groupByPact(operators, disabledPacts.value))
@@ -27,6 +29,13 @@ function togglePact(pact: string): void {
 function reset(): void {
   disabledPacts.value = new Set()
   groupMode.value = 'tier'
+  Object.assign(visibleColumns, defaultVisibleColumns)
+}
+
+function toggleColumn(column: keyof typeof visibleColumns): void {
+  const otherColumn = column === 'recruitable' ? 'disabled' : 'recruitable'
+  if (visibleColumns[column]) visibleColumns[otherColumn] = true
+  visibleColumns[column] = !visibleColumns[column]
 }
 
 </script>
@@ -38,7 +47,12 @@ function reset(): void {
         <p class="eyebrow">STRONGHOLD PROTOCOL · RECRUITMENT INDEX</p>
         <h1>卫戍协议 · 干员速查</h1>
       </div>
-      <button class="reset-button" type="button" :disabled="disabledPacts.size === 0 && groupMode === 'tier'" @click="reset">重置</button>
+      <button
+        class="reset-button"
+        type="button"
+        :disabled="disabledPacts.size === 0 && groupMode === 'tier' && visibleColumns.recruitable && !visibleColumns.disabled"
+        @click="reset"
+      >重置</button>
     </header>
 
     <section class="control-panel" aria-labelledby="pact-heading">
@@ -63,20 +77,42 @@ function reset(): void {
       <div class="section-heading result-heading">
         <span class="section-number">02</span>
         <div><h2 id="results-heading">招募结果</h2><p>干员头像按阶级由低到高排列</p></div>
-        <div class="mode-switch" aria-label="分组方式">
-          <button type="button" :class="{ active: groupMode === 'tier' }" @click="groupMode = 'tier'">阶级</button>
-          <button type="button" :class="{ active: groupMode === 'pact' }" @click="groupMode = 'pact'">盟约</button>
+        <div class="result-controls">
+          <div class="mode-switch" role="group" aria-label="分组方式">
+            <button type="button" :class="{ active: groupMode === 'tier' }" @click="groupMode = 'tier'">阶级</button>
+            <button type="button" :class="{ active: groupMode === 'pact' }" @click="groupMode = 'pact'">盟约</button>
+          </div>
+          <div class="mode-switch" role="group" aria-label="显示列">
+            <button
+              type="button"
+              :class="{ active: visibleColumns.recruitable }"
+              :aria-pressed="visibleColumns.recruitable"
+              @click="toggleColumn('recruitable')"
+            >显示可招募</button>
+            <button
+              type="button"
+              :class="{ active: visibleColumns.disabled }"
+              :aria-pressed="visibleColumns.disabled"
+              @click="toggleColumn('disabled')"
+            >显示禁用</button>
+          </div>
         </div>
       </div>
 
       <div class="table-scroll">
         <table>
-          <thead><tr><th>组别</th><th><span class="status-dot recruitable"></span>可招募 <b>{{ recruitableCount }}</b></th><th><span class="status-dot banned"></span>禁用 <b>{{ disabledOperators.length }}</b></th></tr></thead>
+          <thead>
+            <tr>
+              <th scope="col">组别</th>
+              <th v-if="visibleColumns.recruitable" scope="col"><span class="status-dot recruitable"></span>可招募 <b>{{ recruitableCount }}</b></th>
+              <th v-if="visibleColumns.disabled" scope="col"><span class="status-dot banned"></span>禁用 <b>{{ disabledOperators.length }}</b></th>
+            </tr>
+          </thead>
           <tbody>
             <tr v-for="group in groups" :key="group.key">
               <th scope="row"><img v-if="groupMode === 'pact' && pactImages.get(group.label)" :src="pactImages.get(group.label)" alt="" /><span>{{ group.label }}</span></th>
-              <td><div class="operator-grid"><OperatorAvatar v-for="operator in group.recruitable" :key="operator.name" :name="operator.name" /></div></td>
-              <td><div class="operator-grid disabled-operators"><OperatorAvatar v-for="operator in group.disabled" :key="operator.name" :name="operator.name" /></div></td>
+              <td v-if="visibleColumns.recruitable"><div class="operator-grid"><OperatorAvatar v-for="operator in group.recruitable" :key="operator.name" :name="operator.name" /></div></td>
+              <td v-if="visibleColumns.disabled"><div class="operator-grid disabled-operators"><OperatorAvatar v-for="operator in group.disabled" :key="operator.name" :name="operator.name" /></div></td>
             </tr>
           </tbody>
         </table>

@@ -30,9 +30,10 @@ h1 { margin-bottom: 0; font-size: clamp(28px, 3vw, 44px); letter-spacing: .03em;
 .pact-button.disabled { color: #707776; }
 .pact-button.disabled .pact-icon { border-color: #505655; filter: grayscale(1); opacity: .48; box-shadow: none; background: #272b2b; }
 .pact-button.disabled .pact-icon::after { content: ''; position: absolute; width: 76px; height: 3px; background: #f3414e; transform: rotate(-42deg); box-shadow: 0 0 8px rgba(243, 65, 78, .55); }
-.result-heading { padding: 20px 28px; border-bottom: 1px solid #454b4b; }
-.mode-switch { display: flex; margin-left: auto; border: 1px solid #525959; }
-.mode-switch button { border: 0; padding: 9px 22px; color: #aab2b1; background: #222626; cursor: pointer; }
+.result-heading { flex-wrap: wrap; padding: 20px 28px; border-bottom: 1px solid #454b4b; }
+.result-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.mode-switch { display: flex; border: 1px solid #525959; }
+.mode-switch button { border: 0; padding: 9px 22px; color: #aab2b1; background: #222626; cursor: pointer; white-space: nowrap; }
 .mode-switch button.active { color: #071310; background: #13e8c0; font-weight: 800; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; min-width: 760px; border-collapse: collapse; table-layout: fixed; }
@@ -61,7 +62,8 @@ tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .018); }
   .pact-icon { width: 58px; height: 58px; }
   .pact-icon img { width: 50px; height: 50px; }
   .result-heading { align-items: flex-start; flex-wrap: wrap; padding: 18px 16px; }
-  .mode-switch { width: 100%; margin: 4px 0 0; }
+  .result-controls { width: 100%; margin: 4px 0 0; }
+  .mode-switch { flex: 1 0 auto; }
   .mode-switch button { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
