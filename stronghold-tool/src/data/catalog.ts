@@ -10,6 +10,7 @@ export interface Operator {
   corePacts: string[]
   additionalPacts: string[]
   tier: Tier
+  priority: number
   sourceIndex: number
 }
 
@@ -55,11 +56,15 @@ function parseCsv(source: string): string[][] {
 
 const splitPacts = (value: string): string[] => value ? value.split('、').filter(Boolean) : []
 
-export const operators: Operator[] = parseCsv(operatorsCsv).slice(1).filter((row) => row.length >= 4).map((row, sourceIndex) => ({
+const [operatorHeaders, ...operatorRows] = parseCsv(operatorsCsv)
+const priorityColumn = operatorHeaders.indexOf('优先级')
+
+export const operators: Operator[] = operatorRows.filter((row) => row.length >= 4).map((row, sourceIndex) => ({
   name: row[0],
   corePacts: splitPacts(row[1]),
   additionalPacts: splitPacts(row[2]),
   tier: row[3] as Tier,
+  priority: Number(row[priorityColumn]) || 0,
   sourceIndex,
 }))
 

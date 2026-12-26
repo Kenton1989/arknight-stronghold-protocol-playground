@@ -3,7 +3,7 @@ import type { Operator } from '../data/catalog'
 import { groupByPact, isOperatorDisabled } from './operatorAvailability'
 
 function operator(corePacts: string[], additionalPacts: string[]): Operator {
-  return { name: '测试干员', corePacts, additionalPacts, tier: 'Ⅰ', sourceIndex: 0 }
+  return { name: '测试干员', corePacts, additionalPacts, tier: 'Ⅰ', priority: 0, sourceIndex: 0 }
 }
 
 describe('isOperatorDisabled', () => {

@@ -205,6 +205,13 @@ def write_csv(name: str, fieldnames: list[str], rows: list[dict[str, object]]) -
 
 
 def build_operators() -> int:
+    priorities: dict[str, str] = {}
+    existing_table = OUTPUT / "operators.csv"
+    if existing_table.exists():
+        with existing_table.open(encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                priorities[row["干员代号"]] = (row.get("优先级") or "").strip() or "0"
+
     text = (SOURCE / "干员数据库.txt").read_text(encoding="utf-8")
     token_re = re.compile(r"===(?P<tier>[ⅠⅡⅢⅣⅤⅥ])阶干员===|(?P<entry>\{\{卫戍协议/参战干员\|)")
     tier = ""
@@ -229,11 +236,12 @@ def build_operators() -> int:
                 "特质类型": data.get("特质类型", ""),
                 "特质": trait,
                 "精锐特质": elite_trait,
+                "优先级": priorities.get(data["干员"], "0"),
             }
         )
     write_csv(
         "operators.csv",
-        ["干员代号", "核心盟约", "附加盟约", "阶级", "售价", "特质类型", "特质", "精锐特质"],
+        ["干员代号", "核心盟约", "附加盟约", "阶级", "售价", "特质类型", "特质", "精锐特质", "优先级"],
         rows,
     )
     return len(rows)

@@ -111,8 +111,30 @@ function toggleColumn(column: keyof typeof visibleColumns): void {
           <tbody>
             <tr v-for="group in groups" :key="group.key">
               <th scope="row"><img v-if="groupMode === 'pact' && pactImages.get(group.label)" :src="pactImages.get(group.label)" alt="" /><span>{{ group.label }}</span></th>
-              <td v-if="visibleColumns.recruitable"><div class="operator-grid"><OperatorAvatar v-for="operator in group.recruitable" :key="operator.name" :name="operator.name" /></div></td>
-              <td v-if="visibleColumns.disabled"><div class="operator-grid disabled-operators"><OperatorAvatar v-for="operator in group.disabled" :key="operator.name" :name="operator.name" /></div></td>
+              <td v-if="visibleColumns.recruitable">
+                <div class="operator-grid">
+                  <OperatorAvatar
+                    v-for="operator in group.recruitable"
+                    :key="operator.name"
+                    :name="operator.name"
+                    :tier="operator.tier"
+                    :priority="operator.priority"
+                    :show-tier="groupMode === 'pact'"
+                  />
+                </div>
+              </td>
+              <td v-if="visibleColumns.disabled">
+                <div class="operator-grid disabled-operators">
+                  <OperatorAvatar
+                    v-for="operator in group.disabled"
+                    :key="operator.name"
+                    :name="operator.name"
+                    :tier="operator.tier"
+                    :priority="operator.priority"
+                    :show-tier="groupMode === 'pact'"
+                  />
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>

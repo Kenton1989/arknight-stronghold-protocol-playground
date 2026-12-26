@@ -48,8 +48,13 @@ tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .018); }
 .status-dot.recruitable { background: #13e8c0; box-shadow: 0 0 8px #13e8c0; }
 .status-dot.banned { background: #f3414e; box-shadow: 0 0 8px rgba(243, 65, 78, .6); }
 .operator-grid { display: grid; grid-template-columns: repeat(auto-fill, 58px); gap: 8px; min-height: 58px; }
-.operator-avatar { display: block; flex: none; background-color: #151818; background-image: url('./assets/images/generated/operator-atlas.webp'); background-repeat: no-repeat; background-origin: border-box; border: 1px solid #515858; }
-.disabled-operators .operator-avatar { filter: grayscale(.75); opacity: .72; border-color: #66373b; }
+.operator-avatar { position: relative; display: block; flex: none; width: fit-content; }
+.operator-portrait { display: block; background-color: #151818; background-image: url('./assets/images/generated/operator-atlas.webp'); background-repeat: no-repeat; background-origin: border-box; border: 1px solid #515858; }
+.disabled-operators .operator-portrait { filter: grayscale(.75); opacity: .72; border-color: #66373b; }
+.operator-avatar.priority-border::after { content: ''; position: absolute; inset: 0; border: 1px solid #e6bd56; pointer-events: none; }
+.operator-avatar.priority-background { background-color: rgba(230, 189, 86, .32); }
+.operator-avatar.priority-background .operator-portrait { background-color: transparent; }
+.operator-tier { position: absolute; right: 0; bottom: 0; padding: 2px 3px; border-top-left-radius: 4px; background: rgba(0, 0, 0, .6); font: 800 13px/1 Arial, sans-serif; }
 @media (max-width: 760px) {
   .page-shell { width: min(100% - 24px, 1540px); padding-top: 20px; }
   .page-header { align-items: flex-end; }
